@@ -1,0 +1,230 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<robot generator="Robot 7.3.2 (Python 3.12.3 on linux)" generated="2025-10-06T12:34:17.874422" rpa="false" schemaversion="5">
+<suite id="s1" name="Start Rtsp Server" source="/media/david/Data/GitHub - Personal/robot_testing/IntegrationTests/start_rtsp_server.robot">
+<test id="s1-t1" name="Call GstRtspServerLibrary" line="10">
+<kw name="Run Keyword If" owner="BuiltIn">
+<kw name="Start Rtsp Server" owner="GstRtspServerLibrary">
+<msg time="2025-10-06T12:34:17.977491" level="INFO">Using MP4 file: /home/david/Downloads/test_vid.mp4
+Creating MP4 factory for: /home/david/Downloads/test_vid.mp4
+RTSP server started at rtsp://localhost:8554/test</msg>
+<arg>${MP4_PATH}</arg>
+<arg>/test</arg>
+<doc>Start RTSP server</doc>
+<status status="PASS" start="2025-10-06T12:34:17.976004" elapsed="0.001566"/>
+</kw>
+<arg>'${MP4_PATH}' == 'NONE' or '${MP4_PATH}' == '${EMPTY}'</arg>
+<arg>Start RTSP Server</arg>
+<arg>${EMPTY}</arg>
+<arg>/test</arg>
+<arg>ELSE</arg>
+<arg>Start RTSP Server</arg>
+<arg>${MP4_PATH}</arg>
+<arg>/test</arg>
+<doc>Runs the given keyword with the given arguments, if ``condition`` is true.</doc>
+<status status="PASS" start="2025-10-06T12:34:17.975340" elapsed="0.002302"/>
+</kw>
+<kw name="Sleep" owner="BuiltIn">
+<msg time="2025-10-06T12:34:22.978085" level="INFO">Slept 5 seconds.</msg>
+<arg>5s</arg>
+<doc>Pauses the test executed for the given time.</doc>
+<status status="PASS" start="2025-10-06T12:34:17.977829" elapsed="5.000340"/>
+</kw>
+<kw name="Verify Port Is Listening">
+<kw name="Run Process" owner="Process">
+<msg time="2025-10-06T12:34:22.979000" level="INFO">Starting process:
+netstat -tuln</msg>
+<msg time="2025-10-06T12:34:22.979724" level="INFO">Waiting for process to complete.</msg>
+<msg time="2025-10-06T12:34:22.986891" level="INFO">Process completed.</msg>
+<msg time="2025-10-06T12:34:22.987035" level="INFO">${result} = &lt;result object with rc 0&gt;</msg>
+<var>${result}</var>
+<arg>netstat</arg>
+<arg>-tuln</arg>
+<doc>Runs a process and waits for it to complete.</doc>
+<status status="PASS" start="2025-10-06T12:34:22.978848" elapsed="0.008213"/>
+</kw>
+<kw name="Log" owner="BuiltIn">
+<msg time="2025-10-06T12:34:22.987635" level="INFO">Active Internet connections (only servers)
+Proto Recv-Q Send-Q Local Address           Foreign Address         State      
+tcp        0      0 127.0.0.1:38059         0.0.0.0:*               LISTEN     
+tcp        0      0 127.0.0.1:5345          0.0.0.0:*               LISTEN     
+tcp        0      0 127.0.0.54:53           0.0.0.0:*               LISTEN     
+tcp        0      0 127.0.0.53:53           0.0.0.0:*               LISTEN     
+tcp        0      0 127.0.0.1:48361         0.0.0.0:*               LISTEN     
+tcp        0      0 127.0.0.1:631           0.0.0.0:*               LISTEN     
+tcp        0      0 0.0.0.0:8554            0.0.0.0:*               LISTEN     
+tcp6       0      0 127.0.0.1:63342         :::*                    LISTEN     
+tcp6       0      0 127.0.0.1:45625         :::*                    LISTEN     
+tcp6       0      0 ::1:631                 :::*                    LISTEN     
+udp        0      0 0.0.0.0:5353            0.0.0.0:*                          
+udp        0      0 0.0.0.0:40968           0.0.0.0:*                          
+udp        0      0 127.0.0.54:53           0.0.0.0:*                          
+udp        0      0 127.0.0.53:53           0.0.0.0:*                          
+udp6       0      0 :::45980                :::*                               
+udp6       0      0 :::5353                 :::*                               
+udp6       0      0 fe80::e3d:3e52:b356:546 :::*                               </msg>
+<arg>${result.stdout}</arg>
+<doc>Logs the given message with the given level.</doc>
+<status status="PASS" start="2025-10-06T12:34:22.987185" elapsed="0.000504"/>
+</kw>
+<kw name="Should Be Equal As Integers" owner="BuiltIn">
+<msg time="2025-10-06T12:34:22.988233" level="INFO">Argument types are:
+&lt;class 'int'&gt;
+&lt;class 'str'&gt;</msg>
+<arg>${result.rc}</arg>
+<arg>0</arg>
+<arg>msg=netstat command failed</arg>
+<doc>Fails if objects are unequal after converting them to integers.</doc>
+<status status="PASS" start="2025-10-06T12:34:22.987788" elapsed="0.000502"/>
+</kw>
+<kw name="Should Contain" owner="BuiltIn">
+<arg>${result.stdout}</arg>
+<arg>:${port}</arg>
+<arg>msg=Port ${port} is not in netstat output</arg>
+<doc>Fails if ``container`` does not contain ``item`` one or more times.</doc>
+<status status="PASS" start="2025-10-06T12:34:22.988397" elapsed="0.000462"/>
+</kw>
+<kw name="Set Variable" owner="BuiltIn">
+<msg time="2025-10-06T12:34:22.989090" level="INFO">${cmd} = netstat -tuln | grep ':8554.*LISTEN'</msg>
+<var>${cmd}</var>
+<arg>netstat -tuln | grep ':${port}.*LISTEN'</arg>
+<doc>Returns the given values which can then be assigned to a variables.</doc>
+<status status="PASS" start="2025-10-06T12:34:22.988950" elapsed="0.000163"/>
+</kw>
+<kw name="Run Process" owner="Process">
+<msg time="2025-10-06T12:34:22.989344" level="INFO">Starting process:
+/bin/bash -c "netstat -tuln | grep ':8554.*LISTEN'"</msg>
+<msg time="2025-10-06T12:34:22.989875" level="INFO">Waiting for process to complete.</msg>
+<msg time="2025-10-06T12:34:22.996213" level="INFO">Process completed.</msg>
+<msg time="2025-10-06T12:34:22.996358" level="INFO">${grep_result} = &lt;result object with rc 0&gt;</msg>
+<var>${grep_result}</var>
+<arg>/bin/bash</arg>
+<arg>-c</arg>
+<arg>${cmd}</arg>
+<doc>Runs a process and waits for it to complete.</doc>
+<status status="PASS" start="2025-10-06T12:34:22.989194" elapsed="0.007190"/>
+</kw>
+<kw name="Should Be Equal As Integers" owner="BuiltIn">
+<msg time="2025-10-06T12:34:22.997024" level="INFO">Argument types are:
+&lt;class 'int'&gt;
+&lt;class 'str'&gt;</msg>
+<arg>${grep_result.rc}</arg>
+<arg>0</arg>
+<arg>msg=Port ${port} is not in LISTEN state</arg>
+<doc>Fails if objects are unequal after converting them to integers.</doc>
+<status status="PASS" start="2025-10-06T12:34:22.996512" elapsed="0.000572"/>
+</kw>
+<kw name="Log" owner="BuiltIn">
+<msg time="2025-10-06T12:34:22.997333" level="INFO">Port 8554 is listening</msg>
+<arg>Port ${port} is listening</arg>
+<arg>level=INFO</arg>
+<doc>Logs the given message with the given level.</doc>
+<status status="PASS" start="2025-10-06T12:34:22.997187" elapsed="0.000182"/>
+</kw>
+<arg>8554</arg>
+<status status="PASS" start="2025-10-06T12:34:22.978530" elapsed="0.018900"/>
+</kw>
+<kw name="Set Variable" owner="BuiltIn">
+<msg time="2025-10-06T12:34:22.997745" level="INFO">${gst_rtsp_client_cmd} = gst-launch-1.0 rtspsrc location=rtsp://localhost:8554/test ! fakesink</msg>
+<var>${gst_rtsp_client_cmd}</var>
+<arg>gst-launch-1.0 rtspsrc location=${RTSP_URL} ! fakesink</arg>
+<doc>Returns the given values which can then be assigned to a variables.</doc>
+<status status="PASS" start="2025-10-06T12:34:22.997574" elapsed="0.000193"/>
+</kw>
+<kw name="Run Process" owner="Process">
+<msg time="2025-10-06T12:34:22.998066" level="INFO">Starting process:
+/bin/bash -c "gst-launch-1.0 rtspsrc location=rtsp://localhost:8554/test ! fakesink"</msg>
+<msg time="2025-10-06T12:34:22.999385" level="INFO">Waiting for process to complete.</msg>
+<msg time="2025-10-06T12:34:33.036561" level="INFO">Process completed.</msg>
+<msg time="2025-10-06T12:34:33.036633" level="INFO">Creating pipeline for: /home/david/Downloads/test_vid.mp4
+Pipeline: ( filesrc location=/home/david/Downloads/test_vid.mp4 ! qtdemux name=demux demux. ! queue ! h264parse ! rtph264pay name=pay0 pt=96 config-interval=1 )</msg>
+<msg time="2025-10-06T12:34:33.036723" level="INFO">${rtsp_client_process} = &lt;result object with rc 0&gt;</msg>
+<var>${rtsp_client_process}</var>
+<arg>/bin/bash</arg>
+<arg>-c</arg>
+<arg>${gst_rtsp_client_cmd}</arg>
+<arg>timeout=10s</arg>
+<doc>Runs a process and waits for it to complete.</doc>
+<status status="PASS" start="2025-10-06T12:34:22.997888" elapsed="10.038862"/>
+</kw>
+<kw name="Log" owner="BuiltIn">
+<msg time="2025-10-06T12:34:33.037420" level="INFO">Setting pipeline to PAUSED ...
+Pipeline is live and does not need PREROLL ...
+Progress: (open) Opening Stream
+Pipeline is PREROLLED ...
+Prerolled, waiting for progress to finish...
+Progress: (connect) Connecting to rtsp://localhost:8554/test
+Progress: (open) Retrieving server options
+Progress: (open) Retrieving media info
+Progress: (request) SETUP stream 0
+Progress: (open) Opened Stream
+Setting pipeline to PLAYING ...
+New clock: GstSystemClock
+Progress: (request) Sending PLAY request
+Redistribute latency...
+Progress: (request) Sending PLAY request
+Progress: (request) Sent PLAY request
+Redistribute latency...
+Redistribute latency...
+Redistribute latency...
+Redistribute latency...
+Got EOS from element "pipeline0".
+Execution ended after 0:00:09.919377318
+Setting pipeline to NULL ...
+Freeing pipeline ...</msg>
+<arg>${rtsp_client_process.stdout}</arg>
+<doc>Logs the given message with the given level.</doc>
+<status status="PASS" start="2025-10-06T12:34:33.036967" elapsed="0.000560"/>
+</kw>
+<kw name="Log" owner="BuiltIn">
+<msg time="2025-10-06T12:34:33.038030" level="INFO"/>
+<arg>${rtsp_client_process.stderr}</arg>
+<doc>Logs the given message with the given level.</doc>
+<status status="PASS" start="2025-10-06T12:34:33.037720" elapsed="0.000345"/>
+</kw>
+<kw name="Verify RTSP Server Is Killed">
+<kw name="Run Keyword If" owner="BuiltIn">
+<kw name="Should Be Equal As Integers" owner="BuiltIn">
+<msg time="2025-10-06T12:34:33.040513" level="INFO">Argument types are:
+&lt;class 'int'&gt;
+&lt;class 'str'&gt;</msg>
+<arg>${process_ret_val}</arg>
+<arg>0</arg>
+<doc>Fails if objects are unequal after converting them to integers.</doc>
+<status status="PASS" start="2025-10-06T12:34:33.040308" elapsed="0.000269"/>
+</kw>
+<arg>'${MP4_PATH}' == 'NONE' or '${MP4_PATH}' == '${EMPTY}'</arg>
+<arg>Should Be Equal As Integers</arg>
+<arg>${process_ret_val}</arg>
+<arg>-15</arg>
+<arg>ELSE</arg>
+<arg>Should Be Equal As Integers</arg>
+<arg>${process_ret_val}</arg>
+<arg>0</arg>
+<doc>Runs the given keyword with the given arguments, if ``condition`` is true.</doc>
+<status status="PASS" start="2025-10-06T12:34:33.038967" elapsed="0.001670"/>
+</kw>
+<arg>${rtsp_client_process.rc}</arg>
+<status status="PASS" start="2025-10-06T12:34:33.038276" elapsed="0.002419"/>
+</kw>
+<kw name="Stop Rtsp Server" owner="GstRtspServerLibrary">
+<msg time="2025-10-06T12:34:33.041472" level="INFO">RTSP server stopped</msg>
+<doc>Stop the RTSP server</doc>
+<status status="PASS" start="2025-10-06T12:34:33.040857" elapsed="0.000664"/>
+</kw>
+<status status="PASS" start="2025-10-06T12:34:17.974662" elapsed="15.067081"/>
+</test>
+<status status="PASS" start="2025-10-06T12:34:17.875278" elapsed="15.166852"/>
+</suite>
+<statistics>
+<total>
+<stat pass="1" fail="0" skip="0">All Tests</stat>
+</total>
+<tag>
+</tag>
+<suite>
+<stat name="Start Rtsp Server" id="s1" pass="1" fail="0" skip="0">Start Rtsp Server</stat>
+</suite>
+</statistics>
+<errors>
+</errors>
+</robot>
