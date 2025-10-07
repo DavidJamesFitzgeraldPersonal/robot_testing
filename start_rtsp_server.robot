@@ -3,9 +3,9 @@ Library    ./GstRtspServerLibrary.py
 Library    Process
 
 *** Variables ***
-${RTSP_URL}    rtsp://localhost:8554/test
-${MP4_PATH}    ${EMPTY}
-
+${RTSP_URL}         rtsp://localhost:8554/test
+${MP4_PATH}         ${EMPTY}
+${CLIENT_TIMEOUT}   NONE
 *** Test Cases ***
 Call GstRtspServerLibrary
     # Use the MP4_PATH variable from command line
@@ -22,7 +22,15 @@ Call GstRtspServerLibrary
 
     # Test stream connectivity
     ${gst_rtsp_client_cmd}=    Set Variable    gst-launch-1.0 rtspsrc location=${RTSP_URL} ! fakesink
-    ${rtsp_client_process}=    Run Process    /bin/bash    -c    ${gst_rtsp_client_cmd}    timeout=10s
+
+    Run Keyword If    '${MP4_PATH}' == 'NONE' or '${MP4_PATH}' == '${EMPTY}'
+        # With a test source, the RTSP server is killed via SIGTERM after a timeout
+    ...    Set Test Variable    ${CLIENT_TIMEOUT}    5s
+    ...    ELSE
+        # With a real MP4 source, the video will play and the server will then exit cleanly
+    ...    Set Test Variable    ${CLIENT_TIMEOUT}    NONE
+
+    ${rtsp_client_process}=    Run Process    /bin/bash    -c    ${gst_rtsp_client_cmd}    timeout=${CLIENT_TIMEOUT}
     Log    ${rtsp_client_process.stdout}
     Log    ${rtsp_client_process.stderr}
 
