@@ -86,19 +86,26 @@ class GstRtspServerLibrary:
             print("A client has disconnected! Stopping server")
             GLib.idle_add(self.stop_rtsp_server)
 
-    def start_rtsp_server(self, mp4_path=None, mount_point="/test", port=8554, auto_stop_on_client_disconnection=True):
+    def start_rtsp_server(self, 
+                          mp4_path=None, 
+                          mount_point="/test", 
+                          port=8554, 
+                          host="localhost",
+                          auto_stop_on_client_disconnection=True):
         """Start RTSP server
 
         Args:
             mp4_path: Path to MP4 file (uses test pattern if None/empty)
             mount_point: RTSP mount point (default: /test)
             port: Server port (default: 8554)
+            host: IP address (default:localhost)
             auto_stop_on_client_disconnection: The server will auto stop when a client DCs
         """
         if self.server is not None:
             raise RuntimeError("RTSP server is already running")
 
         self.server = GstRtspServer.RTSPServer()
+        self.server.set_address(str(host))
         self.server.set_service(str(port))
         
         # Choose factory based on input
@@ -111,6 +118,12 @@ class GstRtspServerLibrary:
             print(f"Using MP4 file: {mp4_path}")
             factory = Mp4RTSPMediaFactory(mp4_path)
 
+        print("\n" + "=" * 60)
+        print("RTSP Server is running")
+        print("=" * 60)
+        print("\nTest with:")
+        print(f"  ffplay rtsp://{host}:{port}{mount_point}")
+
         mounts = self.server.get_mount_points()
         mounts.add_factory(mount_point, factory)
         self.server.attach(None)
@@ -122,8 +135,6 @@ class GstRtspServerLibrary:
         self.loop = GLib.MainLoop()
         self.thread = threading.Thread(target=self.loop.run, daemon=True)
         self.thread.start()
-
-        print(f"RTSP server started at rtsp://localhost:{port}{mount_point}")
     
     def stop_rtsp_server(self):
         """Stop the RTSP server"""
@@ -141,23 +152,19 @@ class GstRtspServerLibrary:
         print("RTSP server stopped")
 
 def main():
-    """Standalone mode"""
     parser = argparse.ArgumentParser()
     parser.add_argument("--mp4", default=None, help="Path to the MP4 file")
     parser.add_argument("--mount", default="/test", help="RTSP mount point")
     parser.add_argument("--port", type=int, default=8554, help="RTSP server port")
+    parser.add_argument("--host", default="localhost", help="RTSP server address")
+    
     args = parser.parse_args()
 
 
     lib = GstRtspServerLibrary()
-    lib.start_rtsp_server(mp4_path=args.mp4, mount_point=args.mount, port=args.port)
+    lib.start_rtsp_server(mp4_path=args.mp4, mount_point=args.mount, port=args.port, host=args.host)
 
-    print("\n" + "=" * 60)
-    print("RTSP Server is running")
-    print("=" * 60)
-    print("\nTest with:")
-    print("  ffplay rtsp://localhost:8554/test")
-    print("\nPress Ctrl+C to stop")
+    print("\nPress Ctrl+Z to stop")
     print("=" * 60 + "\n")
 
     try:

@@ -21,7 +21,8 @@ Call GstRtspServerLibrary
     Verify Port Is Listening    8554
 
     # Test stream connectivity
-    ${gst_rtsp_client_cmd}=    Set Variable    gst-launch-1.0 rtspsrc location=${RTSP_URL} ! fakesink
+    #${gst_rtsp_client_cmd}=    Set Variable    gst-launch-1.0 rtspsrc location=${RTSP_URL} ! fakesink
+    ${gst_rtsp_client_cmd}=    Set Variable    sh /opt/PSE1-customer-app/tspu_launch.sh
 
     Run Keyword If    '${MP4_PATH}' == 'NONE' or '${MP4_PATH}' == '${EMPTY}'
         # With a test source, the RTSP server is killed via SIGTERM after a timeout
